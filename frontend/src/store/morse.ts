@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { MORSE_TABLE, REVERSE_TABLE, textToMorse, morseToText } from '../utils/morse-code'
-import type { TrainMode, HistoryEntry } from '../types'
+import type { TrainMode, HistoryEntry, TabId } from '../types'
 
 export const useMorseStore = defineStore('morse', () => {
   const inputText = ref('')
@@ -16,6 +16,9 @@ export const useMorseStore = defineStore('morse', () => {
   const userAnswer = ref('')
   const score = ref({ correct: 0, total: 0 })
   const isPlaying = ref(false)
+  const activeTab = ref<TabId>('translate')
+  const previousTab = ref<TabId | null>(null)
+  const highlightChar = ref<string>('')
   let audioCtx: AudioContext | null = null
   let currentOscillator: OscillatorNode | null = null
 
@@ -90,10 +93,30 @@ export const useMorseStore = defineStore('morse', () => {
     history.value = []
   }
 
+  function setActiveTab(tab: TabId) {
+    activeTab.value = tab
+  }
+
+  function openReferenceWithChar(char: string) {
+    previousTab.value = activeTab.value
+    highlightChar.value = char
+    activeTab.value = 'ref'
+  }
+
+  function goBackFromReference() {
+    if (previousTab.value) {
+      activeTab.value = previousTab.value
+      previousTab.value = null
+    }
+    highlightChar.value = ''
+  }
+
   return {
     inputText, morseOutput, decodedText, wpm, frequency, volume,
     trainMode, history, quizChar, userAnswer, score, isPlaying,
+    activeTab, previousTab, highlightChar,
     dotDuration, encode, decode, playMorse, playTone,
-    generateQuiz, checkAnswer, resetScore
+    generateQuiz, checkAnswer, resetScore,
+    setActiveTab, openReferenceWithChar, goBackFromReference
   }
 })
